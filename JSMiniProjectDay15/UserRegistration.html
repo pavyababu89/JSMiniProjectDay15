@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration Form</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 30px;
+  }
+  .container {
+    background: white;
+    max-width: 400px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+  }
+  .error {
+    color: red;
+    font-size: 14px;
+  }
+  .success {
+    color: green;
+    margin-top: 15px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+    <div class="container">
+  <h2>User Registration</h2>
+
+  <label>Name</label>
+  <input type="text" id="name" placeholder="Enter name">
+  <div class="error" id="nameError"></div>
+
+  <label>Email</label>
+  <input type="text" id="email" placeholder="Enter email">
+  <div class="error" id="emailError"></div>
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter password">
+  <div class="error" id="passwordError"></div>
+
+  <button onclick="register()">Register</button>
+
+  <div class="success" id="successMsg"></div>
+</div>
+
+<script>
+function register() {
+  // Clear previous messages
+  document.getElementById("nameError").textContent = "";
+  document.getElementById("emailError").textContent = "";
+  document.getElementById("passwordError").textContent = "";
+  document.getElementById("successMsg").textContent = "";
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  try {
+    if (name === "") {
+      throw { field: "name", message: "Name is required" };
+    }
+
+    if (email === "") {
+      throw { field: "email", message: "Email is required" };
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      throw { field: "email", message: "Invalid email format" };
+    }
+
+    if (password === "") {
+      throw { field: "password", message: "Password is required" };
+    }
+
+    if (password.length < 6) {
+      throw { field: "password", message: "Password must be at least 6 characters" };
+    }
+
+    // ✅ If all validations pass
+    document.getElementById("successMsg").textContent = "Registration Successful 🎉";
+
+  } catch (error) {
+    if (error.field === "name") {
+      document.getElementById("nameError").textContent = error.message;
+    }
+    if (error.field === "email") {
+      document.getElementById("emailError").textContent = error.message;
+    }
+    if (error.field === "password") {
+      document.getElementById("passwordError").textContent = error.message;
+    }
+  }
+}
+</script>
+</body>
+</html>

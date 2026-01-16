@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debugging Dashboard</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f2f2f2;
+    padding: 30px;
+  }
+  .container {
+    background: white;
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+    border-radius: 8px;
+  }
+  button {
+    padding: 8px 12px;
+    margin: 5px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    font-size: 14px;
+  }
+  th {
+    background: #eee;
+  }
+</style>
+</head>
+<body>
+    <div class="container">
+  <h2>🐞 Debugging Dashboard</h2>
+
+  <button onclick="simulateError()">Simulate Error</button>
+  <button onclick="clearLogs()">Clear Logs</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Error Message</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody id="logTable"></tbody>
+  </table>
+</div>
+
+<script>
+const logTable = document.getElementById("logTable");
+
+// Capture global JS errors
+window.onerror = function (message, source, lineno, colno) {
+  const log = {
+    message,
+    source,
+    time: new Date().toLocaleString()
+  };
+
+  console.error("App Error:", message);
+
+  const logs = JSON.parse(localStorage.getItem("errorLogs")) || [];
+  logs.push(log);
+  localStorage.setItem("errorLogs", JSON.stringify(logs));
+
+  renderLogs();
+};
+
+// Simulated error
+function simulateError() {
+  nonExistentFunction(); // ❌ intentional error
+}
+
+// Display logs
+function renderLogs() {
+  const logs = JSON.parse(localStorage.getItem("errorLogs")) || [];
+  logTable.innerHTML = "";
+
+  logs.forEach(log => {
+    logTable.innerHTML += `
+      <tr>
+        <td>${log.time}</td>
+        <td>${log.message}</td>
+        <td>${log.source || "N/A"}</td>
+      </tr>
+    `;
+  });
+}
+
+// Clear logs
+function clearLogs() {
+  localStorage.removeItem("errorLogs");
+  renderLogs();
+}
+
+// Load logs on page load
+renderLogs();
+</script>
+
+</body>
+</html>

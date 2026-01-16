@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error Logging</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 30px;
+  }
+  .container {
+    background: white;
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  input, select, button {
+    width: 90%;
+    padding: 8px;
+    margin-top: 8px;
+  }
+  table {
+    width: 90%;
+    margin-top: 15px;
+    border-collapse: collapse;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    font-size: 14px;
+  }
+  th {
+    background: #eee;
+  }
+  .log { color: black; }
+  .warn { color: orange; }
+  .error { color: red; }
+</style>
+</head>
+<body>
+    <div class="container">
+  <h2>🧾 Error Logging System</h2>
+
+  <input type="text" id="message" placeholder="Enter log message">
+  
+  <select id="severity">
+    <option value="log">Log</option>
+    <option value="warn">Warning</option>
+    <option value="error">Error</option>
+  </select>
+
+  <button onclick="addLog()">Add Log</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Severity</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+    <tbody id="logTable"></tbody>
+  </table>
+</div>
+
+<script>
+const logs = [];
+const logTable = document.getElementById("logTable");
+
+function addLog() {
+  const message = document.getElementById("message").value.trim();
+  const severity = document.getElementById("severity").value;
+
+  if (message === "") return;
+
+  const logEntry = {
+    message,
+    severity,
+    time: new Date().toLocaleString()
+  };
+
+  // Store in array
+  logs.push(logEntry);
+
+  // Console output
+  if (severity === "log") {
+    console.log(message);
+  } else if (severity === "warn") {
+    console.warn(message);
+  } else if (severity === "error") {
+    console.error(message);
+  }
+
+  renderLogs();
+  document.getElementById("message").value = "";
+}
+
+function renderLogs() {
+  logTable.innerHTML = "";
+
+  logs.forEach(log => {
+    logTable.innerHTML += `
+      <tr>
+        <td>${log.time}</td>
+        <td class="${log.severity}">${log.severity.toUpperCase()}</td>
+        <td>${log.message}</td>
+      </tr>
+    `;
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation with Custom Errors</title>
+<style>
+  body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 30px;
+  }
+  .container {
+    background: white;
+    max-width: 400px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  input {
+    width: 90%;
+    padding: 8px;
+    margin-top: 5px;
+  }
+  button {
+    margin-top: 15px;
+    width: 90%;
+    padding: 10px;
+  }
+  .error {
+    color: red;
+    font-size: 14px;
+  }
+  .success {
+    color: green;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+    <div class="container">
+  <h2>Form Validation</h2>
+
+  <label>Name</label>
+  <input type="text" id="name">
+  <div class="error" id="nameError"></div>
+
+  <label>Age</label>
+  <input type="number" id="age">
+  <div class="error" id="ageError"></div>
+
+  <label>Email</label>
+  <input type="text" id="email">
+  <div class="error" id="emailError"></div>
+
+  <label>Password</label>
+  <input type="password" id="password">
+  <div class="error" id="passwordError"></div>
+
+  <button onclick="validateForm()">Submit</button>
+
+  <div class="success" id="successMsg"></div>
+</div>
+
+<script>
+// 🔴 Custom Error Classes
+class InvalidNameError extends Error {}
+class InvalidAgeError extends Error {}
+class InvalidEmailError extends Error {}
+class WeakPasswordError extends Error {}
+
+function clearMessages() {
+  document.querySelectorAll(".error").forEach(el => el.textContent = "");
+  document.getElementById("successMsg").textContent = "";
+}
+
+function validateForm() {
+  clearMessages();
+
+  const name = document.getElementById("name").value.trim();
+  const age = Number(document.getElementById("age").value);
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    if (name === "") {
+      throw new InvalidNameError("Name cannot be empty");
+    }
+
+    if (!age || age < 18 || age > 100) {
+      throw new InvalidAgeError("Age must be between 18 and 100");
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      throw new InvalidEmailError("Invalid email format");
+    }
+
+    if (password.length < 6) {
+      throw new WeakPasswordError("Password must be at least 6 characters");
+    }
+
+    // ✅ If all validations pass
+    document.getElementById("successMsg").textContent =
+      "Form submitted successfully 🎉";
+
+  } catch (error) {
+    if (error instanceof InvalidNameError) {
+      document.getElementById("nameError").textContent = error.message;
+    }
+    if (error instanceof InvalidAgeError) {
+      document.getElementById("ageError").textContent = error.message;
+    }
+    if (error instanceof InvalidEmailError) {
+      document.getElementById("emailError").textContent = error.message;
+    }
+    if (error instanceof WeakPasswordError) {
+      document.getElementById("passwordError").textContent = error.message;
+    }
+  }
+}
+</script>
+
+</body>
+</html>

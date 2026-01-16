@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Response Logger</title>
+<style>
+  body {
+    font-family: Arial;
+    padding: 30px;
+    background: #f2f2f2;
+  }
+  button {
+    padding: 10px 15px;
+    margin-bottom: 15px;
+  }
+  pre {
+    background: white;
+    padding: 15px;
+    border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+    <h2>API Response Logger</h2>
+
+<button onclick="fetchUsers()">Fetch Users</button>
+
+<pre id="output">Click the button to fetch data</pre>
+
+<script>
+const output = document.getElementById("output");
+const API_URL = "https://jsonplaceholder.typicode.com/users";
+
+function saveLog(type, message) {
+  const logs = JSON.parse(localStorage.getItem("apiLogs")) || [];
+
+  logs.push({
+    type: type,
+    message: message,
+    time: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("apiLogs", JSON.stringify(logs));
+}
+
+async function fetchUsers() {
+  output.textContent = "Loading...";
+
+  try {
+    const response = await fetch(API_URL);
+
+    if (!response.ok) {
+      throw new Error("Status Code: " + response.status);
+    }
+
+    const data = await response.json();
+
+    // ✅ Log success
+    saveLog("SUCCESS", "Fetched users successfully");
+
+    output.textContent = data
+      .map(user => `${user.name} - ${user.email}`)
+      .join("\n");
+
+  } catch (error) {
+    // ❌ Log error
+    saveLog("ERROR", error.message);
+
+    output.textContent = "Error fetching users";
+  }
+}
+</script>
+</body>
+</html>
